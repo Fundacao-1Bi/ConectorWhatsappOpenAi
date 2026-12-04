@@ -273,7 +273,9 @@
                     "lambda:TagResource",
                     "lambda:UntagResource",
                     "lambda:UpdateFunctionCode",
-                    "lambda:UpdateFunctionConfiguration"
+                    "lambda:UpdateFunctionConfiguration",
+                    "lambda:GetProvisionedConcurrencyConfig",
+                    "lambda:ListVersionsByFunction"
                   ],
                   "Resource": "arn:aws:lambda:us-east-1:094358712376:function:conector-exemplo-prod-*"
                 },
@@ -295,7 +297,8 @@
                     "iam:GetRole",
                     "iam:ListAttachedRolePolicies",
                     "iam:ListRolePolicies",
-                    "iam:ListRoleTags"
+                    "iam:ListRoleTags",
+                    "iam:GetRolePolicy"
                   ],
                   "Resource": "arn:aws:iam::094358712376:role/conector-exemplo-prod-us-east-1-lambdaRole"
                 },
@@ -313,7 +316,10 @@
                 {
                   "Sid": "InspectLogGroups",
                   "Effect": "Allow",
-                  "Action": "logs:DescribeLogGroups",
+                  "Action": [
+                    "logs:DescribeLogGroups",
+                    "logs:DescribeResourcePolicies"
+                  ],
                   "Resource": "*"
                 },
                 {
@@ -329,7 +335,9 @@
                     "logs:TagLogGroup",
                     "logs:TagResource",
                     "logs:UntagLogGroup",
-                    "logs:UntagResource"
+                    "logs:UntagResource",
+                    "logs:GetDataProtectionPolicy",
+                    "logs:DescribeIndexPolicies"
                   ],
                   "Resource": "arn:aws:logs:us-east-1:094358712376:log-group:/aws/lambda/conector-exemplo-prod-*"
                 },
@@ -345,7 +353,10 @@
                     "dynamodb:UntagResource",
                     "dynamodb:UpdateContinuousBackups",
                     "dynamodb:UpdateTable",
-                    "dynamodb:UpdateTimeToLive"
+                    "dynamodb:UpdateTimeToLive",
+                    "dynamodb:DescribeContributorInsights",
+                    "dynamodb:DescribeKinesisStreamingDestination",
+                    "dynamodb:GetResourcePolicy"
                   ],
                   "Resource": "arn:aws:dynamodb:us-east-1:094358712376:table/conector-teste-user-prod"
                 },
