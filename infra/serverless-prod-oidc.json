@@ -61,6 +61,9 @@
                           "Arn"
                         ]
                       }
+                    },
+                    "StringLike": {
+                      "cloudformation:TemplateUrl": "https://s3.amazonaws.com/aprendizap-serverless-deployments/serverless/conector-exemplo/prod/*"
                     }
                   }
                 },
@@ -97,7 +100,10 @@
                   "Resource": "arn:aws:s3:::aprendizap-serverless-deployments",
                   "Condition": {
                     "StringLike": {
-                      "s3:prefix": "serverless/conector-exemplo/prod/*"
+                      "s3:prefix": [
+                        "serverless/conector-exemplo/prod",
+                        "serverless/conector-exemplo/prod/*"
+                      ]
                     }
                   }
                 },
@@ -145,6 +151,50 @@
                   "Effect": "Allow",
                   "Action": "lambda:DeleteFunction",
                   "Resource": "arn:aws:lambda:us-east-1:094358712376:function:conector-exemplo-prod-*:*"
+                },
+                {
+                  "Sid": "ValidateOwnUploadedTemplate",
+                  "Effect": "Allow",
+                  "Action": "cloudformation:ValidateTemplate",
+                  "Resource": "*",
+                  "Condition": {
+                    "StringLike": {
+                      "cloudformation:TemplateUrl": "https://s3.amazonaws.com/aprendizap-serverless-deployments/serverless/conector-exemplo/prod/*"
+                    }
+                  }
+                },
+                {
+                  "Sid": "PreserveServerlessStageTag",
+                  "Effect": "Allow",
+                  "Action": [
+                    "cloudformation:TagResource",
+                    "cloudformation:UntagResource"
+                  ],
+                  "Resource": "arn:aws:cloudformation:us-east-1:094358712376:stack/conector-exemplo-prod/*",
+                  "Condition": {
+                    "ForAllValues:StringEquals": {
+                      "aws:TagKeys": [
+                        "STAGE"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Sid": "ResolveAndInspectExistingRestApi",
+                  "Effect": "Allow",
+                  "Action": "apigateway:GET",
+                  "Resource": [
+                    "arn:aws:apigateway:us-east-1::/restapis",
+                    "arn:aws:apigateway:us-east-1::/restapis/pjnn1zf0w6/stages/prod",
+                    "arn:aws:apigateway:us-east-1::/restapis/pjnn1zf0w6/deployments",
+                    "arn:aws:apigateway:us-east-1::/apikeys/664awt3fi7"
+                  ]
+                },
+                {
+                  "Sid": "PreserveProductionRestApiTracingConfiguration",
+                  "Effect": "Allow",
+                  "Action": "apigateway:PATCH",
+                  "Resource": "arn:aws:apigateway:us-east-1::/restapis/pjnn1zf0w6/stages/prod"
                 }
               ]
             }
@@ -315,6 +365,15 @@
                   "Effect": "Allow",
                   "Action": "apigateway:DELETE",
                   "Resource": "arn:aws:apigateway:us-east-1::/restapis/pjnn1zf0w6/*"
+                },
+                {
+                  "Sid": "UpdateExistingKeyAndUsagePlan",
+                  "Effect": "Allow",
+                  "Action": "apigateway:PATCH",
+                  "Resource": [
+                    "arn:aws:apigateway:us-east-1::/apikeys/664awt3fi7",
+                    "arn:aws:apigateway:us-east-1::/usageplans/6p699z"
+                  ]
                 }
               ]
             }
