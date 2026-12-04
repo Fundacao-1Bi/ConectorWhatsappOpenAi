@@ -8,6 +8,10 @@ on:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     steps:
       - name: Extract branch name
@@ -35,11 +39,25 @@ jobs:
       - name: Validate before deployment
         run: npm run validate
       - name: Configure AWS Credentials Action For GitHub Actions
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: arn:aws:iam::094358712376:role/gha-conectorwhatsappopenai-main
+          role-session-name: gha-${{ github.run_id }}-${{ github.run_attempt }}
+          allowed-account-ids: '094358712376'
+          unset-current-credentials: true
           aws-region: ${{ secrets.AWS_REGION }}
 
+      - name: Verify AWS identity
+        env:
+          EXPECTED_ARN: arn:aws:sts::094358712376:assumed-role/gha-conectorwhatsappopenai-main/gha-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          actual=$(aws sts get-caller-identity --query Arn --output text)
+          if [ "$actual" != "$EXPECTED_ARN" ]; then
+            echo 'Expected the production OIDC role.' >&2
+            exit 1
+          fi
+
       - name: Deploy serverless
+        env:
+          SERVERLESS_CFN_EXEC_ROLE: arn:aws:iam::094358712376:role/gha-conectorwhatsappopenai-main-cfn-exec
         run: npx --no-install serverless deploy --stage ${{ env.ENV }} --verbose --conceal

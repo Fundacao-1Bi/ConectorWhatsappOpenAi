@@ -23,6 +23,8 @@ provider:
   tracing:
     apiGateway: false
     lambda: false
+  iam:
+    deploymentRole: ${env:SERVERLESS_CFN_EXEC_ROLE, null}
   iamRoleStatements: ${file(serverless/iamRoles.yml)}
   deploymentBucket:
     name: aprendizap-serverless-deployments
